@@ -1,0 +1,93 @@
+group_id: G068
+problem_id: MP164
+
+data:
+  train: data/raw/train.csv
+  later: data/raw/later.csv
+  holdout: data/raw/holdout_features.csv
+
+columns:
+  id: record_id
+  date: date
+  target: litres_per_day
+  group: tower
+  numeric:
+    - flats_occupied
+    - temp_c
+    - garden_area_m2
+    - tank_level_morning_pct
+    - leak_complaints
+    - supply_hours
+  categorical:
+    - supply_source
+    - tower
+
+checks:
+  sentinel_candidates: [-1, -99, -999, 999, 9999, 99999]
+  unit_factors: [10, 12, 60, 100, 1000]
+  unit_tolerance: 0.25
+  stuck_min_run: 10
+  typo_factor: 10
+
+cleaning:
+  leaking_column: null
+  spelling:
+    column: supply_source
+    levels: [borewell, municipal, tanker]
+  sentinel:
+    column: flats_occupied
+    value: -1
+  unit_mixup:
+    column: supply_hours
+    group_value: Tower C
+    factor: 60
+  stuck_sensor:
+    column: tank_level_morning_pct
+    start_date: "2026-04-26"
+    end_date: "2026-05-12"
+  target_typos: false
+
+split:
+  test_size: 0.2
+  random_state: 42
+
+models:
+  - name: ridge
+    type: ridge
+    params:
+      alpha: 1.0
+  - name: random_forest
+    type: random_forest
+    params:
+      n_estimators: 300
+      max_depth: 12
+      random_state: 42
+  - name: gbr_depth2
+    type: gradient_boosting
+    params:
+      n_estimators: 400
+      max_depth: 2
+      learning_rate: 0.05
+      random_state: 42
+  - name: gbr_depth3
+    type: gradient_boosting
+    params:
+      n_estimators: 300
+      max_depth: 3
+      learning_rate: 0.05
+      random_state: 42
+
+mlflow:
+  tracking_uri: sqlite:///mlflow.db
+  experiment_name: mp164-water-demand
+  registered_model_name: mp164-water-demand-model
+
+monitoring:
+  psi_bins: 10
+  later_fit_fraction: 0.7
+  promotion_min_improvement: 0.12
+
+paths:
+  model: models/model.joblib
+  findings: reports/findings.yaml
+  predictions: predictions/holdout_predictions.csv
