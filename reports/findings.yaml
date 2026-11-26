@@ -1,0 +1,53 @@
+group_id: G068
+problem_id: MP164
+data_issues:
+  leaking_column:
+    present: false
+    column: null
+  unit_mixup:
+    present: true
+    column: supply_hours
+    group_value: Tower C
+    factor: 60
+  sentinel_value:
+    present: true
+    column: flats_occupied
+    value: -1
+    count: 39
+  duplicate_rows:
+    present: false
+    count: null
+  stuck_sensor:
+    present: true
+    column: tank_level_morning_pct
+    start_date: '2026-04-26'
+    end_date: '2026-05-12'
+  target_typos:
+    present: false
+    count: null
+  spelling_variants:
+    present: true
+    column: supply_source
+    true_levels: 3
+tracking:
+  experiment_name: mp164-water-demand
+  best_run_id: 9050727b666544939d3055c0f273a500
+  registered_model_name: mp164-water-demand-model
+  champion_version: 2
+monitoring:
+  psi:
+    flats_occupied: 0.0226
+    temp_c: 5.2575
+    garden_area_m2: 0.0335
+    tank_level_morning_pct: 0.068
+    leak_complaints: 0.0276
+    supply_hours: 0.0124
+  most_drifted_feature: temp_c
+  mae_by_group:
+    Tower A: 2938.68
+    Tower B: 14839.69
+    Tower C: 2795.97
+  worst_served_group: Tower B
+  mae_v1_on_check: 6200.9
+  mae_v2_on_check: 4356.5
+  decision: promote
